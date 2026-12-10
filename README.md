@@ -19,13 +19,9 @@ Umbraco.Workflow.Automate is a provider package that connects [Umbraco Workflow]
 
 ## Installation
 
-Version 19 is a pre-release (labelled `-rcN`) while Umbraco CMS 19 is in pre-release. It is on nuget.org, so there is no feed to add. Install it with `--prerelease`:
-
 ```bash
-dotnet add package Umbraco.Workflow.Automate --prerelease
+dotnet add package Umbraco.Workflow.Automate
 ```
-
-Version 18 installs without the flag: `dotnet add package Umbraco.Workflow.Automate`.
 
 No further wiring is required — the composer is auto-discovered by Umbraco's composition system.
 
