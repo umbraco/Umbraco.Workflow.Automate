@@ -1,6 +1,6 @@
 ---
 name: post-release-cleanup
-description: Merges a released release/* branch back into main or support/17.x, tags the merge commit, creates the GitHub Release, bumps version.json for next-cycle nightlies, and deletes the release branch. Use after the release build has published the package to MyGet and NuGet.org.
+description: Merges a released release/* branch back into its line (main, support/18.x, or support/17.x), tags the merge commit, creates the GitHub Release, bumps version.json for the next cycle, and deletes the release branch. Use after the release build has published the package to MyGet and NuGet.org.
 allowed-tools: Bash, Read, Edit, AskUserQuestion
 ---
 
@@ -18,7 +18,8 @@ not on branch push.
    confirmed, stop — do not tag or merge an unpublished release.
 
 2. **Identify the release branch and its target:**
-   - `release/*` branches cut from `main` merge back into `main` (v18)
+   - `release/*` branches cut from `main` merge back into `main` (v19)
+   - `release/*` branches cut from `support/18.x` merge back into `support/18.x` (v18)
    - `release/*` branches cut from `support/17.x` merge back into `support/17.x` (v17)
 
    If ambiguous, ask the user.
@@ -30,39 +31,62 @@ not on branch push.
 
 4. **Merge the release branch into its target:**
    ```bash
-   git checkout main                  # or support/17.x
-   git pull origin main                # or support/17.x
-   git merge --no-ff origin/release/<name> -m "Merge release/<name> into main"
+   git checkout main                  # or support/18.x, support/17.x
+   git pull origin main                # or support/18.x, support/17.x
+   git merge --no-ff origin/release/<name> -m "Merge release/<name> into <target>"   # <target> = the branch checked out above
    ```
 
-5. **Read the shipped version** from `version.json` on the merge commit (this is the stable version set
-   by `/release-management`, e.g. `18.0.0`).
+   If git says "Already up to date", there is no merge commit to tag. Usually the `--allow-empty` step
+   in `/release-management` was skipped (an empty-diff release, such as a patch), or the branch was already merged (for
+   example on a re-run). Stop and report.
+
+5. **Read the shipped version** from `version.json` on the merge commit (this is the released version set
+   by `/release-management`, e.g. `18.0.1` on `support/18.x`, or `19.0.0` on `main`).
 
 6. **Tag the merge commit and push the tag:**
    ```bash
    git tag release-<version>
    git push origin release-<version>
    ```
-   Tag naming is `release-<version>` (e.g. `release-18.0.0`, `release-17.0.0`) — matches the existing
-   tag convention in this repo.
+   Tag naming is `release-<version>` (e.g. `release-19.0.0`, `release-18.0.1`, `release-17.0.1`)
+   — matches the existing tag convention in this repo.
 
 7. **Create the GitHub Release:**
    ```bash
    gh release create release-<version> --target main --generate-notes
    ```
-   (`--target support/17.x` for a v17 release.) Use `--generate-notes` — GitHub's auto-generated
-   summary of merged PRs since the previous release. Do not hand-write release notes.
+   A release from `main` (v19) becomes the repo's Latest release, so it takes no `--latest=false` and no
+   `--prerelease`. For a release off `support/18.x` or `support/17.x`, add `--latest=false`: GitHub
+   marks a new release as Latest by default, so without it v18 or v17 would replace v19 as Latest:
+   ```bash
+   gh release create release-18.0.1 --target support/18.x --latest=false --generate-notes
+   ```
+   Always pass `--generate-notes` (GitHub's auto-generated summary of merged PRs since the previous
+   release). For a line's first stable release (`X.0.0`), also pass `--notes-file` with a short intro and a
+   `## Breaking changes` section copied from "Breaking changes for consumers" in that major's upgrade file
+   (`docs/upgrades/v<X>.md`, or `docs/archive/upgrades/v<X>.md` once archived); gh puts the `--notes-file` text
+   above the generated notes:
+   ```bash
+   gh release create release-<X>.0.0 --target main --generate-notes --notes-file notes.md
+   ```
+   Patch and minor releases stay generated-only. Never add `--prerelease` to a stable release. The pipeline has no
+   `github_release_connection` set, so it creates no GitHub Release itself: this step is manual.
 
 8. **Push the merge commit:**
    ```bash
-   git push origin main               # or support/17.x
+   git push origin main               # or support/18.x, support/17.x
    ```
 
-9. **Patch-bump `version.json` on the target branch** so nightly `--preview.*` builds sort above the
-   just-shipped stable version (e.g. `18.0.0` → `18.0.1`). Commit as:
+9. **Bump `version.json` on the target branch** for the next cycle:
+   - **Stable release:** patch-bump the line so the next cycle's builds carry a version above the
+     just-shipped one: `19.0.0` → `19.0.1` on `main`, `18.0.1` → `18.0.2` on `support/18.x`,
+     `17.0.1` → `17.0.2` on `support/17.x`.
+     (`main` is in `publicReleaseRefSpec`, so its builds pack the bare `version.json` version.)
+
+   Commit as:
    ```bash
    git commit -am "chore(release): Bump <branch> to <new-version> after <release-branch-name> release"
-   git push origin main                # or support/17.x
+   git push origin main                # or support/18.x, support/17.x
    ```
 
 10. **Delete the release branch, local and remote:**
@@ -74,9 +98,9 @@ not on branch push.
 11. **Report summary:**
     ```
     ✓ Merged release/2026.07.3 into main
-    ✓ Tagged release-18.0.0 and pushed
-    ✓ Created GitHub Release release-18.0.0 (auto-generated notes)
-    ✓ Bumped main to 18.0.1 for next-cycle nightlies
+    ✓ Tagged release-19.0.0 and pushed
+    ✓ Created GitHub Release release-19.0.0 (auto-generated notes)
+    ✓ Bumped main to 19.0.1 for the next cycle
     ✓ Deleted release/2026.07.3 (local + remote)
     ```
 
