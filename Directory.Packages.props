@@ -11,14 +11,14 @@
 
   <!-- Umbraco Automate -->
   <ItemGroup>
-    <PackageVersion Include="Umbraco.Automate" Version="[19.0.0-rc1, 19.999.999)" />
-    <PackageVersion Include="Umbraco.Automate.Core" Version="[19.0.0-rc1, 19.999.999)" />
-    <PackageVersion Include="Umbraco.Automate.Testing" Version="[19.0.0-rc1, 19.999.999)" />
+    <PackageVersion Include="Umbraco.Automate" Version="[19.0.0, 19.999.999)" />
+    <PackageVersion Include="Umbraco.Automate.Core" Version="[19.0.0, 19.999.999)" />
+    <PackageVersion Include="Umbraco.Automate.Testing" Version="[19.0.0, 19.999.999)" />
   </ItemGroup>
 
   <!-- Umbraco Workflow -->
   <ItemGroup>
-    <PackageVersion Include="Umbraco.Workflow.Core" Version="[19.0.0-rc1, 19.999.999)" />
+    <PackageVersion Include="Umbraco.Workflow.Core" Version="[19.0.0, 19.999.999)" />
   </ItemGroup>
 
   <!-- Test dependencies -->

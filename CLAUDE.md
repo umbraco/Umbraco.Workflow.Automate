@@ -104,7 +104,7 @@ dotnet list Umbraco.Workflow.Automate.slnx package --outdated
 dotnet list Umbraco.Workflow.Automate.slnx package --vulnerable
 ```
 
-The `Umbraco.Automate`, `.Core`, and `.Testing` ranges (`[19.0.0-rc1, 19.999.999)` on `v19/dev`, `[18.0.0, 18.999.999)` on `main`) are the ones the release-management skill rewrites per release — see Teamwork and Workflow. `Umbraco.Workflow.Core`'s range (`[19.0.0-rc1, 19.999.999)` on `v19/dev`, `[18.0.0, 18.999.999)` on `main`, `[17.3.2, 17.999.999)` on `support/17.x`) is maintained separately and is not touched by that skill; at v19 GA it moves by hand to the first stable Workflow 19 version, because a stable package can't depend on a pre-release.
+The `Umbraco.Automate`, `.Core`, and `.Testing` ranges (`[19.0.0, 19.999.999)` on `v19/dev`, `[18.0.0, 18.999.999)` on `main`) are the ones the release-management skill rewrites per release — see Teamwork and Workflow. `Umbraco.Workflow.Core`'s range (`[19.0.0, 19.999.999)` on `v19/dev`, `[18.0.0, 18.999.999)` on `main`, `[17.3.2, 17.999.999)` on `support/17.x`) is maintained separately and is not touched by that skill; at v19 GA it moved by hand to the first stable Workflow 19 version (`[19.0.0, …)`), because a stable package can't depend on a pre-release.
 
 ### Prerequisites
 
