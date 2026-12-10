@@ -20,7 +20,7 @@ not on branch push.
 2. **Identify the release branch and its target:**
    - `release/*` branches cut from `main` merge back into `main` (v18)
    - `release/*` branches cut from `support/17.x` merge back into `support/17.x` (v17)
-   - `release/*` branches cut from `v19/dev` merge back into `v19/dev` (v19 pre-release, `-rcN`).
+   - `release/*` branches cut from `v19/dev` merge back into `v19/dev` (v19: the stable `19.0.0` or an `-rcN`).
      Never delete `v19/dev`, and don't merge a v19 release branch into `main` while `main` is the v18 line.
 
    If ambiguous, ask the user.
@@ -38,7 +38,7 @@ not on branch push.
    ```
 
    If git says "Already up to date", there is no merge commit to tag. Usually the `--allow-empty` step
-   in `/release-management` was skipped (an empty-diff first RC), or the branch was already merged (for
+   in `/release-management` was skipped (an empty-diff release from v19/dev, such as the first RC or the stable 19.0.0), or the branch was already merged (for
    example on a re-run). Stop and report.
 
 5. **Read the shipped version** from `version.json` on the merge commit (this is the released version set
@@ -71,6 +71,12 @@ not on branch push.
    ```bash
    gh release create release-19.0.0-rc1 --target v19/dev --prerelease --generate-notes --notes-file notes.md
    ```
+   For the stable `19.0.0` (no `--prerelease`):
+   ```bash
+   gh release create release-19.0.0 --target v19/dev --generate-notes --notes-file notes.md
+   ```
+   As written this makes 19.0.0 the repo's Latest release, while `main` is still the v18 line. Whether it
+   should is undecided: ask the user, and add `--latest=false` if v18 keeps Latest.
    Patch and minor releases on v18 and v17 stay generated-only. Never add `--prerelease` to a stable release. The pipeline has no
    `github_release_connection` set, so it creates no GitHub Release itself: this step is manual.
 
@@ -84,15 +90,17 @@ not on branch push.
      version above the just-shipped one. (`main` is in `publicReleaseRefSpec`, so its builds pack the
      bare `version.json` version, not a `--preview.*` one.)
    - **Pre-release** (a suffix such as `-rc1`): move to the next pre-release, e.g. `19.0.0-rc1` →
-     `19.0.0-rc2`. Once CMS 19, Automate 19 and Workflow 19 are all stable on nuget.org, move to the stable `19.0.0`
-     instead. The Automate floors (`[19.0.0, 19.999.999)`), the Workflow floor and `version.json` move
-     together on that release branch, see `/release-management`. Never patch-bump a pre-release. The next `release/*` branch must carry
-     a version that isn't published yet.
+     `19.0.0-rc2`. Never patch-bump a pre-release. The next `release/*` branch must carry a version that
+     isn't published yet. The stable `19.0.0` doesn't come from this bump: the move to stable (floors
+     `[19.0.0, 19.999.999)` and `version.json` `19.0.0`) happens on `v19/dev` before the cut, see
+     `/release-management`.
+   - **Stable `19.0.0` from `v19/dev`:** patch-bump `v19/dev` to `19.0.1`.
    - **Non-public builds.** `v19/dev` isn't in `publicReleaseRefSpec`, so its builds pack as
-     `19.0.0--rc2.preview.<height>.g<sha>` (format from Umbraco.GitVersioning.Extensions; read
-     `PackageVersion`, not NBGV's `NuGetPackageVersion`). That sorts below every shipped `-rcN`,
-     including the previous one, and doesn't satisfy a `[19.0.0-rc1, …)` floor. A `release/*` build
-     packs the bare `version.json` version. Don't rely on the suffix bump to order nightlies.
+     `<version>--preview.<height>.g<sha>`, where `<version>` is the one in `version.json` (today
+     `19.0.0--preview.<height>.g<sha>`; format from Umbraco.GitVersioning.Extensions; read
+     `PackageVersion`, not NBGV's `NuGetPackageVersion`). That sorts below the bare `<version>`, so a
+     `v19/dev` build never satisfies a floor at that version. A `release/*` build packs the bare
+     `version.json` version.
    - A pre-release is tagged with its full version (e.g. `release-19.0.0-rc1`).
 
    Commit as:
