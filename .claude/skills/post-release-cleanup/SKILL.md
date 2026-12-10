@@ -62,11 +62,12 @@ not on branch push.
    gh release create release-18.0.1 --target support/18.x --latest=false --generate-notes
    ```
    Always pass `--generate-notes` (GitHub's auto-generated summary of merged PRs since the previous
-   release). For the first stable `19.0.0`, also pass `--notes-file` with a short intro and a
-   `## Breaking changes` section copied from "Breaking changes for consumers" in
-   `docs/upgrades/v19.md`; gh puts the `--notes-file` text above the generated notes:
+   release). For a line's first stable release (`X.0.0`), also pass `--notes-file` with a short intro and a
+   `## Breaking changes` section copied from "Breaking changes for consumers" in that major's upgrade file
+   (`docs/upgrades/v<X>.md`, or `docs/archive/upgrades/v<X>.md` once archived); gh puts the `--notes-file` text
+   above the generated notes:
    ```bash
-   gh release create release-19.0.0 --target main --generate-notes --notes-file notes.md
+   gh release create release-<X>.0.0 --target main --generate-notes --notes-file notes.md
    ```
    Patch and minor releases stay generated-only. Never add `--prerelease` to a stable release. The pipeline has no
    `github_release_connection` set, so it creates no GitHub Release itself: this step is manual.
