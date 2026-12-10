@@ -121,8 +121,8 @@ the manual approval. NuGet.org lists it as a pre-release, so `dotnet add package
   there is no merge commit to tag or for step 3's monthly counter scan.
 - **Product entries** (here `Umbraco.Workflow.Core`, `[19.0.0, 19.999.999)` on `v19/dev`) are left alone, as
   for v18/v17 (`[18.0.0, 18.999.999)` on `main`, `[17.3.2, 17.999.999)` on `support/17.x`). Its floor is
-  managed by hand. It is a stable floor now because a stable package can't depend on a pre-release
-  (NU5104); for an `-rcN` cut it could be a pre-release floor.
+  managed by hand. It is a stable floor because a stable package can't depend on a pre-release
+  (NU5104). Leave it at `[19.0.0, 19.999.999)` for an `-rcN` cut too.
 - The `nuget.config` here lists nuget.org only, so the pre-release restores from nuget.org. If a
   needed pre-release (CMS, Licenses, Automate, Workflow) isn't on nuget.org, stop and ask: don't add
   a feed to the shipped repo without a decision.
