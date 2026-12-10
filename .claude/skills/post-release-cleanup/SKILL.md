@@ -1,6 +1,6 @@
 ---
 name: post-release-cleanup
-description: Merges a released release/* branch back into its line (main, support/18.x, or support/17.x), tags the merge commit, creates the GitHub Release, bumps version.json for the next cycle, and deletes the release branch. Use after the release build has published the package to MyGet and NuGet.org.
+description: Merges a released release/* branch back into its line (main, support/18.x, support/17.x, or v<N>/dev for a next-major -rcN pre-release), tags the merge commit, creates the GitHub Release, bumps version.json for the next cycle, and deletes the release branch. Use after the release build has published the package to MyGet and NuGet.org.
 allowed-tools: Bash, Read, Edit, AskUserQuestion
 ---
 
@@ -21,6 +21,8 @@ not on branch push.
    - `release/*` branches cut from `main` merge back into `main` (v19)
    - `release/*` branches cut from `support/18.x` merge back into `support/18.x` (v18)
    - `release/*` branches cut from `support/17.x` merge back into `support/17.x` (v17)
+   - `release/*` branches cut from `v<N>/dev` (an `-rcN` pre-release) merge back into `v<N>/dev`, never `main`:
+     `main` only takes `v<N>/dev` at GA, and the stable `<N>.0.0` is cut from `main` after that
 
    If ambiguous, ask the user.
 
@@ -31,13 +33,13 @@ not on branch push.
 
 4. **Merge the release branch into its target:**
    ```bash
-   git checkout main                  # or support/18.x, support/17.x
-   git pull origin main                # or support/18.x, support/17.x
+   git checkout main                  # or support/18.x, support/17.x, v<N>/dev
+   git pull origin main                # or support/18.x, support/17.x, v<N>/dev
    git merge --no-ff origin/release/<name> -m "Merge release/<name> into <target>"   # <target> = the branch checked out above
    ```
 
    If git says "Already up to date", there is no merge commit to tag. Usually the `--allow-empty` step
-   in `/release-management` was skipped (an empty-diff release, such as a patch or the stable 19.0.0), or the branch was already merged (for
+   in `/release-management` was skipped (an empty-diff release, such as a patch, the first stable `<N>.0.0` cut from `main` after GA, or a pre-release that `v<N>/dev` already held values for), or the branch was already merged (for
    example on a re-run). Stop and report.
 
 5. **Read the shipped version** from `version.json` on the merge commit (this is the released version set
@@ -48,7 +50,7 @@ not on branch push.
    git tag release-<version>
    git push origin release-<version>
    ```
-   Tag naming is `release-<version>` (e.g. `release-18.0.0`, `release-17.0.0`, `release-19.0.0-rc1`)
+   Tag naming is `release-<version>` (e.g. `release-18.0.0`, `release-17.0.0`, `release-19.0.0-rc1`, `release-20.0.0-rc2`)
    — matches the existing tag convention in this repo.
 
 7. **Create the GitHub Release:**
@@ -72,20 +74,29 @@ not on branch push.
    Patch and minor releases stay generated-only. Never add `--prerelease` to a stable release. The pipeline has no
    `github_release_connection` set, so it creates no GitHub Release itself: this step is manual.
 
+   For an `-rcN` pre-release off `v<N>/dev`, pass `--prerelease` and `--latest=false`, so it is neither
+   Latest nor mistaken for a stable release. Also pass `--notes-file` with a short intro that contains
+   `dotnet add package Umbraco.Workflow.Automate --prerelease` and a `## Breaking changes` section from
+   `docs/upgrades/v<N>.md`:
+   ```bash
+   gh release create release-<N>.0.0-rc1 --target v<N>/dev --prerelease --latest=false --generate-notes --notes-file notes.md
+   ```
+
 8. **Push the merge commit:**
    ```bash
-   git push origin main               # or support/18.x, support/17.x
+   git push origin main               # or support/18.x, support/17.x, v<N>/dev
    ```
 
 9. **Bump `version.json` on the target branch** for the next cycle:
    - **Stable release:** patch-bump the line so the next cycle's builds carry a version above the
      just-shipped one: `19.0.0` → `19.0.1` on `main`, `18.0.1` → `18.0.2` on `support/18.x`.
      (`main` is in `publicReleaseRefSpec`, so its builds pack the bare `version.json` version.)
+   - **Pre-release on `v<N>/dev`:** bump to the next `-rcN`: `20.0.0-rc1` → `20.0.0-rc2`. Don't patch-bump.
 
    Commit as:
    ```bash
    git commit -am "chore(release): Bump <branch> to <new-version> after <release-branch-name> release"
-   git push origin main                # or support/18.x, support/17.x
+   git push origin main                # or support/18.x, support/17.x, v<N>/dev
    ```
 
 10. **Delete the release branch, local and remote:**
